@@ -15,19 +15,31 @@ let package = Package(
         .library(name: "ISO 8601-1", targets: ["ISO 8601-1"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/iso-8601", branch: "main")
+        .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Parser"]),
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cursor", branch: "main"),
+        .package(url: "https://github.com/rule-codes/parser", branch: "main", traits: ["Map", "IteratorLeaves", "Product", "Skip", "Append", "Either", "Iterator"]),
+        .package(url: "https://github.com/rule-codes/time", branch: "main"),
     ],
     targets: [
         .target(
             name: "ISO 8601-1",
             dependencies: [
-                .product(name: "ISO 8601", package: "iso-8601")
+                .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "ASCII", package: "ascii"),
+                .product(name: "ASCII Grammar", package: "ascii"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Cursor", package: "cursor"),
+                .product(name: "Parser", package: "parser"),
+                .product(name: "Time", package: "time"),
             ]
         ),
         .testTarget(
             name: "ISO 8601-1 Tests",
             dependencies: [
-                .target(name: "ISO 8601-1")
+                .target(name: "ISO 8601-1"),
+                .product(name: "Time", package: "time"),
             ]
         ),
     ],
