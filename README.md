@@ -81,7 +81,6 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `ISO.8601.1.OrdinalDate.Parse.Failure` (typealias)
 - `ISO.8601.1.OrdinalDate.Parse.Output` (struct)
 - `ISO.8601.1.RecurringInterval` (struct)
-- `ISO.8601.1.RecurringInterval.Error` (enum)
 - `ISO.8601.1.RecurringInterval.Formatter` (enum)
 - `ISO.8601.1.RecurringInterval.Parser` (struct)
 - `ISO.8601.1.RecurringInterval.Parser.Error` (typealias)
