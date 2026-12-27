@@ -8,7 +8,5 @@ public enum __RecurringIntervalParserError: Swift::Error, Sendable, Equatable {
 
     case overflow
 
-    case recurringInterval(ISO.`8601`.`1`.RecurringInterval.Error)
-
     case unexpectedTrailingInput
 }

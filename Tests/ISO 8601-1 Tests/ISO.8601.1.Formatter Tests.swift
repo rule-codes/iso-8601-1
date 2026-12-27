@@ -240,3 +240,18 @@ extension `ISO.8601.1.Formatter Tests`.Unit {
         #expect(formatted.hasSuffix("Z"))
     }
 }
+
+extension `ISO.8601.1.Formatter Tests`.`Edge Case` {
+
+    @Test
+    func `A moment that falls before year 0 in UTC is written with a minus sign`() throws {
+        let value = try ISO.`8601`.`1`.DateTime(year: 0, month: 1, day: 1, minute: 30, offset: .init(seconds: 3_600))
+        #expect(ISO.`8601`.`1`.DateTime.Formatter.format(value) == "-0001-12-31T23:30:00Z")
+    }
+
+    @Test
+    func `A moment that falls after year 9999 in UTC is written with five digits`() throws {
+        let value = try ISO.`8601`.`1`.DateTime(year: 9_999, month: 12, day: 31, hour: 23, minute: 30, offset: .init(seconds: -86_340))
+        #expect(ISO.`8601`.`1`.DateTime.Formatter.format(value) == "10000-01-01T23:29:00Z")
+    }
+}

@@ -289,3 +289,22 @@ extension `ISO.8601.1.RecurringInterval Tests`.Integration {
         #expect(dur.months == 1)
     }
 }
+
+extension `ISO.8601.1.RecurringInterval Tests`.`Edge Case` {
+
+    @Test(
+        arguments: [
+            ("R5/P", .intervalError(.durationError(.emptyDuration))),
+            ("R5/P1Dx", .unexpectedTrailingInput),
+            ("R9223372036854775808/P1D", .overflow),
+        ] as [(String, __RecurringIntervalParserError)]
+    )
+    func `Name what is wrong with a recurring interval`(text: String, error: __RecurringIntervalParserError) {
+        #expect(throws: error) { try ISO.`8601`.`1`.RecurringInterval(text) }
+    }
+
+    @Test
+    func `The largest number of repetitions is read as written`() throws {
+        #expect(try ISO.`8601`.`1`.RecurringInterval("R9223372036854775807/P1D").repetitions == Int.max)
+    }
+}

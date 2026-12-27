@@ -234,3 +234,22 @@ extension `ISO.8601.1.DateTime Tests`.Integration {
         #expect(ordinal.day == 39)
     }
 }
+
+extension `ISO.8601.1.DateTime Tests`.`Edge Case` {
+
+    @Test
+    func `Reject minute 60 and a whole second of nanoseconds`() {
+        #expect(throws: ISO.`8601`.`1`.DateTime.Error.minuteOutOfRange(60)) { try ISO.`8601`.`1`.DateTime(year: 2024, month: 1, day: 15, minute: 60) }
+        #expect(throws: ISO.`8601`.`1`.DateTime.Error.nanosecondsOutOfRange(1_000_000_000)) {
+            try ISO.`8601`.`1`.DateTime(year: 2024, month: 1, day: 15, nanoseconds: 1_000_000_000)
+        }
+    }
+
+    @Test
+    func `An offset is at most 23:59 and a whole number of minutes`() throws {
+        #expect(try ISO.`8601`.`1`.Timezone.Offset(seconds: 86_340).seconds == 86_340)
+        #expect(try ISO.`8601`.`1`.Timezone.Offset(seconds: -86_340).seconds == -86_340)
+        #expect(throws: ISO.`8601`.`1`.Timezone.Offset.Error.outOfRange(86_400)) { try ISO.`8601`.`1`.Timezone.Offset(seconds: 86_400) }
+        #expect(throws: ISO.`8601`.`1`.Timezone.Offset.Error.fractionalMinute(90)) { try ISO.`8601`.`1`.Timezone.Offset(seconds: 90) }
+    }
+}

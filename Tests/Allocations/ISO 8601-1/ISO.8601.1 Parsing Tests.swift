@@ -36,6 +36,15 @@
         }
 
         @Test
+        func `ISO.8601.1.Duration.init(_:) takes a Swift duration without an allocation`() {
+            Self.record("ISO.`8601`.`1`.Duration.init(_: Swift::Duration)", expected: 0) {
+                Benchmark.consume(
+                    Result { () throws(ISO.`8601`.`1`.Duration.Error) in try ISO.`8601`.`1`.Duration(Swift.Duration.milliseconds(3_661_500)) }
+                )
+            }
+        }
+
+        @Test
         func `ISO.8601.1.Interval.init(_:) reads the text in place`() {
             Self.record("ISO.`8601`.`1`.Interval.init(_:)", expected: 0) {
                 Benchmark.consume(

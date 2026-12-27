@@ -36,7 +36,7 @@ extension ISO.`8601`.`1`.Duration.Parser: Parsing {
             do throws(ASCII.Decimal.Error) {
                 value = try ASCII.Decimal.Parser<Input, Int>().parse(&input)
             } catch {
-                throw error == .overflow ? .overflow : .invalidDigit
+                throw .overflow
             }
             let fraction = input.nanosecondFraction()
             guard let designator = input.upcoming() else { throw .expectedComponentDesignator }
@@ -59,18 +59,6 @@ extension ISO.`8601`.`1`.Duration.Parser: Parsing {
         }
         guard hasComponent else { throw .emptyDuration }
         guard !inTimePart || hasTimeComponent else { throw .expectedComponentDesignator }
-        do throws(ISO.`8601`.`1`.Duration.Error) {
-            return try ISO.`8601`.`1`.Duration(
-                years: fields.years,
-                months: fields.months,
-                days: fields.days,
-                hours: fields.hours,
-                minutes: fields.minutes,
-                seconds: fields.seconds,
-                nanoseconds: fields.nanoseconds
-            )
-        } catch {
-            throw .duration(error)
-        }
+        return ISO.`8601`.`1`.Duration(unchecked: fields)
     }
 }

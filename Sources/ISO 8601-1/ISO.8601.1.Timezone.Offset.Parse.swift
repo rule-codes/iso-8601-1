@@ -31,6 +31,6 @@ extension ISO.`8601`.`1`.Timezone.Offset.Parse: Parsing {
                 try ISO.`8601`.`1`.Digits<Input>(count: 2).parse(&input)
             } else { 0 }
         guard minute <= 59 else { throw .invalidMinute(minute) }
-        return Output(totalSeconds: sign * (hour * 3_600 + minute * 60))
+        return Output(totalSeconds: sign &* (hour &* 3_600 &+ minute &* 60))
     }
 }

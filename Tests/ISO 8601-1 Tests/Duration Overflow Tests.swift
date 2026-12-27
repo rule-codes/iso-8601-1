@@ -28,5 +28,20 @@ extension `Duration Overflow Tests` {
             let duration = try ISO.`8601`.`1`.Duration(days: Int.max / 86400)
             #expect(duration.swiftDuration == .seconds((Int.max / 86400) * 86400))
         }
+
+        @available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, *)
+        @Test
+        func `a Swift duration of more seconds than an Int holds is refused, and the largest is kept`() throws {
+            let largest = Swift::Duration.seconds(Int64.max)
+            #expect(try ISO.`8601`.`1`.Duration(largest).swiftDuration == largest)
+            #expect(throws: ISO.`8601`.`1`.Duration.Error.componentOutOfRange(Int.max)) { try ISO.`8601`.`1`.Duration(largest + .seconds(1)) }
+        }
+
+        @available(macOS 13.0, iOS 16.0, tvOS 16.0, watchOS 9.0, *)
+        @Test
+        func `a fraction of a Swift duration is kept to the nanosecond`() throws {
+            let duration = try ISO.`8601`.`1`.Duration(.seconds(3_661) + .nanoseconds(999_999_999))
+            #expect(duration.description == "PT1H1M1.999999999S")
+        }
     }
 }

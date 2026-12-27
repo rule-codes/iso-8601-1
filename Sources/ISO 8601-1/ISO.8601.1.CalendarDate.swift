@@ -14,7 +14,7 @@ extension ISO.`8601`.`1` {
             let day = Int(clamping: day)
             guard Self.years.contains(year) else { throw .yearOutOfRange(year) }
             guard (1...12).contains(month) else { throw .monthOutOfRange(month) }
-            guard (1...Int(bitPattern: Self.numberOfDays(inMonth: month, year: year))).contains(day) else {
+            guard day >= 1, day <= Int(bitPattern: Self.numberOfDays(inMonth: month, year: year)) else {
                 throw .dayOutOfRange(day, month: month, year: year)
             }
             self.init(unchecked: (year, month, day))
@@ -75,38 +75,36 @@ extension ISO.`8601`.`1`.CalendarDate {
     }
 
     public var ordinalDay: Int {
-        daysSinceUnixEpoch - Self.daysSinceUnixEpoch(year: year, month: 1, day: 1) + 1
+        daysSinceUnixEpoch &- Self.daysSinceUnixEpoch(year: year, month: 1, day: 1) &+ 1
     }
 }
 
 extension ISO.`8601`.`1`.CalendarDate {
 
-    static var representableDays: ClosedRange<Int> {
-        daysSinceUnixEpoch(year: years.lowerBound, month: 1, day: 1)...daysSinceUnixEpoch(year: years.upperBound, month: 12, day: 31)
-    }
+    static let representableDays: ClosedRange<Int> = -719_528...2_932_896
 
     static func daysSinceUnixEpoch(year: Int, month: Int, day: Int) -> Int {
-        let shiftedYear = month <= 2 ? year - 1 : year
-        let era = (shiftedYear >= 0 ? shiftedYear : shiftedYear - 399) / 400
-        let yearOfEra = shiftedYear - era * 400
-        let dayOfYear = (153 * ((month + 9) % 12) + 2) / 5 + day - 1
-        let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
-        return era * 146_097 + dayOfEra - 719_468
+        let shiftedYear = month <= 2 ? year &- 1 : year
+        let era = (shiftedYear >= 0 ? shiftedYear : shiftedYear &- 399) / 400
+        let yearOfEra = shiftedYear &- era &* 400
+        let dayOfYear = (153 &* ((month &+ 9) % 12) &+ 2) / 5 &+ day &- 1
+        let dayOfEra = yearOfEra &* 365 &+ yearOfEra / 4 &- yearOfEra / 100 &+ dayOfYear
+        return era &* 146_097 &+ dayOfEra &- 719_468
     }
 
     static func civil(daysSinceUnixEpoch days: Int) -> (year: Int, month: Int, day: Int) {
-        let shifted = days + 719_468
-        let era = (shifted >= 0 ? shifted : shifted - 146_096) / 146_097
-        let dayOfEra = shifted - era * 146_097
+        let shifted = days &+ 719_468
+        let era = (shifted >= 0 ? shifted : shifted &- 146_096) / 146_097
+        let dayOfEra = shifted &- era &* 146_097
         let yearOfEra =
-            (dayOfEra - dayOfEra / 1_460 + dayOfEra / 36_524 - dayOfEra / 146_096) / 365
-        let dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
-        let shiftedMonth = (5 * dayOfYear + 2) / 153
-        let month = shiftedMonth < 10 ? shiftedMonth + 3 : shiftedMonth - 9
+            (dayOfEra &- dayOfEra / 1_460 &+ dayOfEra / 36_524 &- dayOfEra / 146_096) / 365
+        let dayOfYear = dayOfEra &- (365 &* yearOfEra &+ yearOfEra / 4 &- yearOfEra / 100)
+        let shiftedMonth = (5 &* dayOfYear &+ 2) / 153
+        let month = shiftedMonth < 10 ? shiftedMonth &+ 3 : shiftedMonth &- 9
         return (
-            yearOfEra + era * 400 + (month <= 2 ? 1 : 0),
+            yearOfEra &+ era &* 400 &+ (month <= 2 ? 1 : 0),
             month,
-            dayOfYear - (153 * shiftedMonth + 2) / 5 + 1
+            dayOfYear &- (153 &* shiftedMonth &+ 2) / 5 &+ 1
         )
     }
 }
@@ -124,7 +122,7 @@ extension ISO.`8601`.`1`.CalendarDate {
         self.init(
             unchecked: Self.civil(
                 daysSinceUnixEpoch: Self.daysSinceUnixEpoch(year: ordinalDate.year, month: 1, day: 1)
-                    + ordinalDate.day - 1
+                    &+ ordinalDate.day &- 1
             )
         )
     }

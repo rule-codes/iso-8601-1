@@ -48,7 +48,7 @@ extension ISO.`8601`.`1`.DateTime.Parser {
         _ date: ISO.`8601`.`1`.CalendarDate
     ) throws(ISO.`8601`.`1`.DateTime.Error) -> ISO.`8601`.`1`.CalendarDate {
         do throws(ISO.`8601`.`1`.CalendarDate.Error) {
-            return try ISO.`8601`.`1`.CalendarDate(daysSinceUnixEpoch: date.daysSinceUnixEpoch + 1)
+            return try ISO.`8601`.`1`.CalendarDate(daysSinceUnixEpoch: date.daysSinceUnixEpoch &+ 1)
         } catch {
             throw .date(error)
         }
@@ -57,13 +57,17 @@ extension ISO.`8601`.`1`.DateTime.Parser {
     @usableFromInline
     static func date(_ input: inout Input) throws(Failure) -> ISO.`8601`.`1`.CalendarDate {
         let mark = input.checkpoint
-        var shape = (week: false, dashes: 0, length: 0)
+        var week = false
+        var dashes = 0
+        var length = 0
         while let code = input.upcoming(), code != .T, code != .slash {
             _ = input.next()
-            shape = (shape.week || code == .W, shape.dashes + (code == .hyphen ? 1 : 0), shape.length + 1)
+            if code == .W { week = true }
+            if code == .hyphen { dashes += 1 }
+            length += 1
         }
         input.seek(to: mark)
-        return switch shape {
+        return switch (week, dashes, length) {
         case (true, _, _): try weekDate(&input)
         case (false, 1, _), (false, 0, 7): try ordinalDate(&input)
         default: try calendarDate(&input)

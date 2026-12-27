@@ -1,3 +1,4 @@
+import ASCII
 import Foundation
 import Testing
 
@@ -400,5 +401,21 @@ extension `ISO.8601.1.Time Tests`.Integration {
         #expect(time.minute == 30)
         #expect(time.second == 45)
         #expect(time.offset?.seconds == 0)
+    }
+}
+
+extension `ISO.8601.1.Time Tests`.`Edge Case` {
+
+    @Test(
+        arguments: [
+            ("1", .syntax(.expectedDigit)),
+            ("10:30x", .syntax(.expected(.Z))),
+            ("10:30Zx", .unexpectedTrailingInput),
+            ("25:00", .time(.hourOutOfRange(25))),
+            ("10:30+24:00", .offset(.outOfRange(86_400))),
+        ] as [(String, ISO.`8601`.`1`.Time.Parser.Error)]
+    )
+    func `Name what is wrong with a time`(text: String, error: ISO.`8601`.`1`.Time.Parser.Error) {
+        #expect(throws: error) { try ISO.`8601`.`1`.Time.Parser.parse(text) }
     }
 }

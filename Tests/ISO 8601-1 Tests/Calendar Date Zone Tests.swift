@@ -70,6 +70,13 @@ extension `Calendar Date Zone Tests` {
             #expect(at == (try `Calendar Date Zone Tests`.date(2024, 3, 1)))
             #expect(before == (try `Calendar Date Zone Tests`.date(2024, 2, 29)))
         }
+
+        @Test
+        func `an offset that no Int holds has no date`() throws {
+            let zone = try Time.Zone(seconds: UInt64.max)
+            let instant = try `Calendar Date Zone Tests`.instant(midnight)
+            #expect(throws: ISO.`8601`.`1`.CalendarDate.Error.daysSinceUnixEpochOutOfRange(19_783)) { try ISO.`8601`.`1`.CalendarDate(instant, in: zone) }
+        }
     }
 
     @Suite

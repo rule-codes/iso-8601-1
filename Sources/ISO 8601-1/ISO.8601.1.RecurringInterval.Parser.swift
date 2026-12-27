@@ -29,16 +29,7 @@ extension ISO.`8601`.`1`.RecurringInterval.Parser: Parsing {
         } catch {
             throw .intervalError(error)
         }
-        let count: Cardinal?
-        if let repetitions {
-            guard let value = UInt(exactly: repetitions) else {
-                throw .recurringInterval(.negativeRepetitions(repetitions))
-            }
-            count = Cardinal(value)
-        } else {
-            count = nil
-        }
-        return ISO.`8601`.`1`.RecurringInterval(repetitions: count, interval: interval)
+        return ISO.`8601`.`1`.RecurringInterval(repetitions: repetitions.map { Cardinal(UInt(bitPattern: $0)) }, interval: interval)
     }
 }
 
@@ -50,7 +41,7 @@ extension ISO.`8601`.`1`.RecurringInterval.Parser {
         do throws(ASCII.Decimal.Error) {
             return try ASCII.Decimal.Parser<Input, Int>().parse(&input)
         } catch {
-            throw error == .overflow ? .overflow : .expectedSlash
+            throw .overflow
         }
     }
 }

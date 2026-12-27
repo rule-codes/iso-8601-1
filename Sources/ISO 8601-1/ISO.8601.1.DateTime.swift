@@ -81,17 +81,12 @@ extension ISO.`8601`.`1`.DateTime {
         _ instant: Time.Instant,
         offset: ISO.`8601`.`1`.Timezone.Offset = .utc
     ) throws(Error) {
-        let local =
-            Int128(instant.seconds) * Self.nanosecondsPerSecond
-            + Int128(instant.nanoseconds)
-            + Int128(offset.seconds) * Self.nanosecondsPerSecond
-        let nanosecondOfDay =
-            (local % Self.nanosecondsPerDay + Self.nanosecondsPerDay) % Self.nanosecondsPerDay
-        let secondOfDay = Int(nanosecondOfDay / Self.nanosecondsPerSecond)
+        let local = Int128(instant.seconds) &+ Int128(offset.seconds)
+        let secondOfDay = Int((local % 86_400 + 86_400) % 86_400)
         let date: ISO.`8601`.`1`.CalendarDate
         do throws(ISO.`8601`.`1`.CalendarDate.Error) {
             date = try ISO.`8601`.`1`.CalendarDate(
-                daysSinceUnixEpoch: Int(clamping: (local - nanosecondOfDay) / Self.nanosecondsPerDay)
+                daysSinceUnixEpoch: Int(clamping: (local &- Int128(secondOfDay)) / 86_400)
             )
         } catch {
             throw .date(error)
@@ -101,38 +96,32 @@ extension ISO.`8601`.`1`.DateTime {
             hour: secondOfDay / 3_600,
             minute: secondOfDay % 3_600 / 60,
             second: secondOfDay % 60,
-            nanoseconds: Int(nanosecondOfDay % Self.nanosecondsPerSecond),
+            nanoseconds: instant.nanoseconds,
             offset: offset
         )
     }
 
     public var instant: Time.Instant {
-        let total: Int128 = nanosecondsSinceUnixEpoch
-        let perSecond: Int128 = Self.nanosecondsPerSecond
-        let fraction: Int128 = (total % perSecond + perSecond) % perSecond
-        let seconds: Int128 = (total - fraction) / perSecond
-        return Time.Instant(
+        Time.Instant(
             _unchecked: (),
-            secondsSinceUnixEpoch: Int64(seconds),
-            nanosecondFraction: Int32(fraction)
+            secondsSinceUnixEpoch: Int64(localSeconds &- offset.seconds),
+            nanosecondFraction: Int32(truncatingIfNeeded: nanoseconds)
         )
     }
 }
 
 extension ISO.`8601`.`1`.DateTime {
 
-    static let nanosecondsPerSecond: Int128 = 1_000_000_000
-
-    static let nanosecondsPerDay: Int128 = 86_400 * nanosecondsPerSecond
-
     var secondOfDay: Int {
-        hour * 3_600 + minute * 60 + second
+        hour &* 3_600 &+ minute &* 60 &+ second
+    }
+
+    var localSeconds: Int {
+        date.daysSinceUnixEpoch &* 86_400 &+ secondOfDay
     }
 
     var nanosecondsSinceUnixEpoch: Int128 {
-        (Int128(date.daysSinceUnixEpoch) * 86_400 + Int128(secondOfDay - offset.seconds))
-            * Self.nanosecondsPerSecond
-            + Int128(nanoseconds)
+        Int128(localSeconds &- offset.seconds) &* 1_000_000_000 &+ Int128(nanoseconds)
     }
 }
 

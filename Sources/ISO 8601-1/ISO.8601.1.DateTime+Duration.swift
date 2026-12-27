@@ -30,12 +30,12 @@ extension ISO.`8601`.`1`.DateTime {
         seconds: Int128,
         nanoseconds: Int128
     ) throws(ISO.`8601`.`1`.DateTime.Error) -> ISO.`8601`.`1`.DateTime {
-        let monthIndex = Int128(date.year) * 12 + Int128(date.month - 1) + months
-        let shiftedYear = monthIndex >= 0 ? monthIndex / 12 : (monthIndex - 11) / 12
+        let monthIndex = Int128(date.year) &* 12 &+ Int128(date.month) &- 1 &+ months
+        let shiftedYear = monthIndex >= 0 ? monthIndex / 12 : (monthIndex &- 11) / 12
         guard let year = Int(exactly: shiftedYear) else {
             throw .date(.yearOutOfRange(Int(clamping: shiftedYear)))
         }
-        let month = Int(monthIndex - shiftedYear * 12) + 1
+        let month = Int(truncatingIfNeeded: monthIndex &- shiftedYear &* 12) &+ 1
         let day = min(date.day, Int(bitPattern: ISO.`8601`.`1`.CalendarDate.numberOfDays(inMonth: month, year: year)))
 
         let anchor = try ISO.`8601`.`1`.DateTime(
@@ -51,12 +51,11 @@ extension ISO.`8601`.`1`.DateTime {
 
         let perSecond: Int128 = 1_000_000_000
         let total =
-            Int128(anchor.instant.seconds) * perSecond
-            + Int128(anchor.instant.nanoseconds)
-            + seconds * perSecond
-            + nanoseconds
+            anchor.nanosecondsSinceUnixEpoch
+            &+ seconds &* perSecond
+            &+ nanoseconds
         let fraction = (total % perSecond + perSecond) % perSecond
-        let wholeSeconds = (total - fraction) / perSecond
+        let wholeSeconds = (total &- fraction) / perSecond
         guard let secondsSinceUnixEpoch = Int64(exactly: wholeSeconds) else {
             throw .date(.daysSinceUnixEpochOutOfRange(Int(clamping: wholeSeconds / 86_400)))
         }

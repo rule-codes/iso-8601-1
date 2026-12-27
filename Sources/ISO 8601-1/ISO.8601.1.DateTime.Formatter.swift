@@ -15,13 +15,13 @@ extension ISO.`8601`.`1`.DateTime.Formatter {
         let seconds =
             switch (time, timezone) {
             case (.time, .utc):
-                value.date.daysSinceUnixEpoch * 86_400 + value.secondOfDay - value.offset.seconds
+                value.localSeconds &- value.offset.seconds
 
             case (.none, _), (.time, .none), (.time, .offset):
-                value.date.daysSinceUnixEpoch * 86_400 + value.secondOfDay
+                value.localSeconds
             }
         let secondOfDay = (seconds % 86_400 + 86_400) % 86_400
-        let days = (seconds - secondOfDay) / 86_400
+        let days = (seconds &- secondOfDay) / 86_400
         return switch time {
         case .none:
             formatDate(days: days, format: date)

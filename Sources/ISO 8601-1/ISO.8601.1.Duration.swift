@@ -28,28 +28,37 @@ extension ISO.`8601`.`1` {
             seconds: some BinaryInteger = Int.zero,
             nanoseconds: some BinaryInteger = Int.zero
         ) throws(Error) {
-            let years = Int(years)
-            let months = Int(months)
-            let days = Int(days)
-            let hours = Int(hours)
-            let minutes = Int(minutes)
-            let seconds = Int(seconds)
             let nanoseconds = Int(clamping: nanoseconds)
             guard (0..<1_000_000_000).contains(nanoseconds) else {
                 throw .nanosecondsOutOfRange(nanoseconds)
             }
-            self.years = years
-            self.months = months
-            self.days = days
-            self.hours = hours
-            self.minutes = minutes
-            self.seconds = seconds
-            self.nanoseconds = nanoseconds
+            self.init(
+                unchecked: (
+                    try Self.component(years), try Self.component(months), try Self.component(days),
+                    try Self.component(hours), try Self.component(minutes), try Self.component(seconds), nanoseconds
+                )
+            )
+        }
+
+        @usableFromInline
+        init(unchecked fields: (years: Int, months: Int, days: Int, hours: Int, minutes: Int, seconds: Int, nanoseconds: Int)) {
+            self.years = fields.years
+            self.months = fields.months
+            self.days = fields.days
+            self.hours = fields.hours
+            self.minutes = fields.minutes
+            self.seconds = fields.seconds
+            self.nanoseconds = fields.nanoseconds
         }
     }
 }
 
 extension ISO.`8601`.`1`.Duration {
+
+    private static func component(_ value: some BinaryInteger) throws(Error) -> Int {
+        guard let component = Int(exactly: value) else { throw .componentOutOfRange(Int(clamping: value)) }
+        return component
+    }
 
     public var isZero: Bool {
         [years, months, days, hours, minutes, seconds, nanoseconds].allSatisfy { $0 == 0 }

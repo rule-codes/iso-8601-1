@@ -274,5 +274,41 @@ extension `DurationArithmetic Tests` {
                 try dateTime + duration
             }
         }
+
+        @Test
+        func `a duration that leads before year 0 or past every year is refused by the year it leads to`() throws {
+            let dateTime = try ISO.`8601`.`1`.DateTime(year: 2024, month: 1, day: 15)
+
+            #expect(throws: ISO.`8601`.`1`.DateTime.Error.date(.yearOutOfRange(-1))) { try dateTime - ISO.`8601`.`1`.Duration(years: 2024, months: 1) }
+            #expect(throws: ISO.`8601`.`1`.DateTime.Error.date(.yearOutOfRange(Int.max))) { try dateTime + ISO.`8601`.`1`.Duration(years: Int.max) }
+            #expect(throws: ISO.`8601`.`1`.DateTime.Error.date(.yearOutOfRange(Int.min))) {
+                try dateTime - ISO.`8601`.`1`.Duration(years: Int.max, months: Int.max)
+            }
+        }
+
+        @Test
+        func `the longest duration is refused by the day it leads to`() throws {
+            let dateTime = try ISO.`8601`.`1`.DateTime(year: 2024, month: 1, day: 15)
+            let longest = try ISO.`8601`.`1`.Duration(
+                days: Int.max,
+                hours: Int.max,
+                minutes: Int.max,
+                seconds: Int.max,
+                nanoseconds: 999_999_999
+            )
+
+            #expect(throws: ISO.`8601`.`1`.DateTime.Error.date(.daysSinceUnixEpochOutOfRange(Int.max))) { try dateTime + longest }
+            #expect(throws: ISO.`8601`.`1`.DateTime.Error.date(.daysSinceUnixEpochOutOfRange(Int.min))) { try dateTime - longest }
+        }
+
+        @Test
+        func `the last nanosecond of year 9999 is reached from the first of year 0 and back`() throws {
+            let first = try ISO.`8601`.`1`.DateTime("0000-01-01T00:00:00Z")
+            let last = try ISO.`8601`.`1`.DateTime("9999-12-31T23:59:59.999999999Z")
+            let between = try ISO.`8601`.`1`.Duration(days: 3_652_424, hours: 23, minutes: 59, seconds: 59, nanoseconds: 999_999_999)
+
+            #expect(try first + between == last)
+            #expect(try last - between == first)
+        }
     }
 }

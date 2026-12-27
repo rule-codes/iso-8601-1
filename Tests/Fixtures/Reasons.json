@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/ISO 8601-1/ISO.8601.1.DateTime.swift instant call",
+    "digest": "7c2a89c7553b6c49-de10f46f5b08e5e7",
+    "claim": "safe",
+    "reason": "Time.Instant asks for a nanosecondFraction from 0 up to 1_000_000_000. nanoseconds is a let that only DateTime.init(date:hour:minute:second:nanoseconds:offset:) writes, after its guard (0..<1_000_000_000).contains(nanoseconds), so Int32 holds it unchanged and the condition is met.",
+    "writer": 9829
+  },
+  {
+    "place": "Sources/ISO 8601-1/ISO.8601.1.WeekDate.swift numberOfWeeks arithmetic",
+    "digest": "664558a9e63a1f95-6a84c311a7e5ed14",
+    "claim": "safe",
+    "reason": "The right side of ?? is read only where Int(exactly: weekYear) on the same line gives nil, so weekYear lies outside the range of Int and its type is wide enough to hold 400, which is not 0.",
+    "writer": 9829
+  }
+]

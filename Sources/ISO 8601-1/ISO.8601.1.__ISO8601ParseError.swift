@@ -6,8 +6,6 @@ public enum __ISO8601ParseError: Swift::Error, Sendable, Equatable {
 
     case expected(ASCII.Code)
 
-    case overflow
-
     case invalidMonth(Int)
 
     case invalidDay(Int)

@@ -15,7 +15,7 @@ extension ISO.`8601`.`1`.Weekday {
 
     public init?(isoNumber: some BinaryInteger) {
         guard let isoNumber = Int(exactly: isoNumber), (1...7).contains(isoNumber) else { return nil }
-        self = Self.allCases[isoNumber % 7]
+        self.init(rawValue: isoNumber % 7)
     }
 
     public init?(gregorianNumber: some BinaryInteger) {
@@ -24,11 +24,20 @@ extension ISO.`8601`.`1`.Weekday {
     }
 
     init(daysSinceUnixEpoch days: Int) {
-        self = Self.allCases[((days % 7) + 7 + 4) % 7]
+        self =
+            switch (days % 7 + 11) % 7 {
+            case 0: .sunday
+            case 1: .monday
+            case 2: .tuesday
+            case 3: .wednesday
+            case 4: .thursday
+            case 5: .friday
+            default: .saturday
+            }
     }
 
     public var isoNumber: Int {
-        (rawValue + 6) % 7 + 1
+        self == .sunday ? 7 : rawValue
     }
 
     public var gregorianNumber: Int {

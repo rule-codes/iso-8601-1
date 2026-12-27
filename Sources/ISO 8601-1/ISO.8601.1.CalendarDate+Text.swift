@@ -37,7 +37,7 @@ extension ISO.`8601`.`1`.CalendarDate {
         var value = 0
         for _ in 0..<digits {
             guard let byte = bytes.next(), (0x30...0x39).contains(byte) else { return nil }
-            value = value * 10 + Int(byte - 0x30)
+            value = value &* 10 &+ Int(byte - 0x30)
         }
         return value
     }

@@ -10,7 +10,7 @@ extension ISO.`8601`.`1` {
             let year = Int(clamping: year)
             let day = Int(clamping: day)
             guard ISO.`8601`.`1`.CalendarDate.years.contains(year) else { throw .yearOutOfRange(year) }
-            guard (1...Int(bitPattern: ISO.`8601`.`1`.CalendarDate.numberOfDays(inYear: year))).contains(day) else {
+            guard day >= 1, day <= Int(bitPattern: ISO.`8601`.`1`.CalendarDate.numberOfDays(inYear: year)) else {
                 throw .dayOutOfRange(day, year: year)
             }
             self.year = year

@@ -105,3 +105,14 @@ extension `ISO.8601.1.DateTime.Instant Tests`.`Edge Case` {
         }
     }
 }
+
+extension `ISO.8601.1.DateTime.Instant Tests`.`Edge Case` {
+
+    @Test(arguments: [Int64.min, Int64.max])
+    func `The first and the last instant have no date-time, under any offset`(seconds: Int64) throws {
+        let instant = Time.Instant(secondsSinceUnixEpoch: seconds)
+        for offset in [-86_340, 0, 86_340] {
+            #expect(throws: ISO.`8601`.`1`.DateTime.Error.self) { try ISO.`8601`.`1`.DateTime(instant, offset: .init(seconds: offset)) }
+        }
+    }
+}

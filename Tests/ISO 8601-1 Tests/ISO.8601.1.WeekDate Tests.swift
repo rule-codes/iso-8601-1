@@ -98,3 +98,48 @@ extension `ISO.8601.1.WeekDate Tests`.Integration {
         #expect(original.date.day == converted.date.day)
     }
 }
+
+extension `ISO.8601.1.WeekDate Tests`.`Edge Case` {
+
+    @Test
+    func `A week year has the weeks of the same year of the 400-year cycle, however large it is`() {
+        #expect(ISO.`8601`.`1`.WeekDate.numberOfWeeks(inWeekYear: 2014) == 52)
+        #expect(ISO.`8601`.`1`.WeekDate.numberOfWeeks(inWeekYear: 2015) == 53)
+        #expect(ISO.`8601`.`1`.WeekDate.numberOfWeeks(inWeekYear: 2020) == 53)
+        #expect(ISO.`8601`.`1`.WeekDate.numberOfWeeks(inWeekYear: UInt64.max) == 53)
+        #expect(ISO.`8601`.`1`.WeekDate.numberOfWeeks(inWeekYear: Int.max) == ISO.`8601`.`1`.WeekDate.numberOfWeeks(inWeekYear: 2207))
+        #expect(ISO.`8601`.`1`.WeekDate.numberOfWeeks(inWeekYear: Int.min) == ISO.`8601`.`1`.WeekDate.numberOfWeeks(inWeekYear: 2192))
+        for year in -1...10_000 {
+            #expect(ISO.`8601`.`1`.WeekDate.numberOfWeeks(inWeekYear: year) == ISO.`8601`.`1`.WeekDate.numberOfWeeks(inWeekYear: year + 400))
+        }
+    }
+
+    @Test
+    func `The first and the last day of the four-digit years have a week date, and the days beside them have none`() throws {
+        let first = try ISO.`8601`.`1`.CalendarDate(year: 0, month: 1, day: 1)
+        #expect(ISO.`8601`.`1`.WeekDate(first) == (try ISO.`8601`.`1`.WeekDate(weekYear: -1, week: 52, weekday: 6)))
+        #expect(ISO.`8601`.`1`.CalendarDate(ISO.`8601`.`1`.WeekDate(first)) == first)
+        let last = try ISO.`8601`.`1`.CalendarDate(year: 9_999, month: 12, day: 31)
+        #expect(ISO.`8601`.`1`.WeekDate(last) == (try ISO.`8601`.`1`.WeekDate(weekYear: 9_999, week: 52, weekday: 5)))
+        #expect(ISO.`8601`.`1`.CalendarDate(ISO.`8601`.`1`.WeekDate(last)) == last)
+        #expect(throws: ISO.`8601`.`1`.WeekDate.Error.yearOutOfRange(-1)) { try ISO.`8601`.`1`.WeekDate(weekYear: -1, week: 52, weekday: 5) }
+        #expect(throws: ISO.`8601`.`1`.WeekDate.Error.yearOutOfRange(9_999)) { try ISO.`8601`.`1`.WeekDate(weekYear: 9_999, week: 52, weekday: 6) }
+        #expect(throws: ISO.`8601`.`1`.WeekDate.Error.yearOutOfRange(10_001)) { try ISO.`8601`.`1`.WeekDate(weekYear: 10_001, week: 1, weekday: 1) }
+    }
+
+    @Test
+    func `Every day around a new year has a week date that leads back to it`() throws {
+        for year in 1...9_999 {
+            let start = try ISO.`8601`.`1`.CalendarDate(year: year, month: 1, day: 1).daysSinceUnixEpoch
+            for days in start - 4...start + 4 {
+                let date = try ISO.`8601`.`1`.CalendarDate(daysSinceUnixEpoch: days)
+                let week = ISO.`8601`.`1`.WeekDate(date)
+                let same = try ISO.`8601`.`1`.WeekDate(weekYear: week.weekYear, week: week.week, weekday: week.weekday)
+                guard ISO.`8601`.`1`.CalendarDate(same) == date else {
+                    Issue.record("\(date) is not \(week)")
+                    return
+                }
+            }
+        }
+    }
+}

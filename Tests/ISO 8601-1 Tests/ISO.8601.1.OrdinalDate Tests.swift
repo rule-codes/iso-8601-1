@@ -145,3 +145,11 @@ extension `ISO.8601.1.OrdinalDate Tests`.Integration {
         #expect(roundTrip.day == ordinal.day, "Day \(day) - day")
     }
 }
+
+extension `ISO.8601.1.OrdinalDate Tests`.`Edge Case` {
+
+    @Test
+    func `Reject a year past 9999`() {
+        #expect(throws: ISO.`8601`.`1`.OrdinalDate.Error.yearOutOfRange(10_000)) { try ISO.`8601`.`1`.OrdinalDate(year: 10_000, day: 1) }
+    }
+}

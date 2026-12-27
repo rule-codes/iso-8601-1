@@ -1,3 +1,4 @@
+import ASCII
 import Foundation
 import Testing
 import Time
@@ -221,5 +222,31 @@ extension `ISO.8601.1.Parser Tests`.Integration {
         let parsed = try ISO.`8601`.`1`.DateTime(formatted)
 
         #expect(original == parsed)
+    }
+}
+
+extension `ISO.8601.1.Parser Tests`.`Edge Case` {
+
+    @Test(
+        arguments: [
+            ("2024-01x-15", .dateError(.expected(.hyphen))),
+            ("2024-W031", .dateError(.expected(.hyphen))),
+            ("2024X03W1", .dateError(.expected(.W))),
+            ("202", .dateError(.expectedDigit)),
+            ("2023-W53-1", .weekDate(.weekOutOfRange(53, weekYear: 2023))),
+            ("2024-01-15T24:30:00Z", .invalidEndOfDay),
+            ("9999-12-31T24:00:00Z", .dateTime(.date(.daysSinceUnixEpochOutOfRange(2_932_897)))),
+            ("2024-01-15T10:30:00+01:60", .timezoneError(.invalidMinute(60))),
+        ] as [(String, __DateTimeParserError)]
+    )
+    func `Name what is wrong with a text`(text: String, error: __DateTimeParserError) {
+        #expect(throws: error) { try ISO.`8601`.`1`.DateTime(text) }
+    }
+
+    @Test
+    func `Read an offset of whole hours, the largest minute, and a fraction finer than a nanosecond`() throws {
+        #expect(try ISO.`8601`.`1`.DateTime("2024-01-15T10:30:00+05").offset.seconds == 18_000)
+        #expect(try ISO.`8601`.`1`.DateTime("2024-01-15T10:30:00-01:59").offset.seconds == -7_140)
+        #expect(try ISO.`8601`.`1`.DateTime("2024-01-15T10:30:00.9999999999999999999999Z").nanoseconds == 999_999_999)
     }
 }

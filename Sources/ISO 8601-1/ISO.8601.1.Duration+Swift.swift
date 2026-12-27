@@ -15,10 +15,10 @@ extension ISO.`8601`.`1`.Duration {
     }
 
     public init(_ duration: Swift::Duration) throws(ISO.`8601`.`1`.Duration.Error) {
-        let (seconds, attoseconds) = duration.components
-        let nanoseconds = Int(attoseconds / 1_000_000_000)
-
-        let totalSeconds = Int(seconds)
+        let attoseconds = duration.attoseconds
+        let seconds = attoseconds / 1_000_000_000_000_000_000
+        guard let totalSeconds = Int(exactly: seconds) else { throw .componentOutOfRange(Int(clamping: seconds)) }
+        let nanoseconds = attoseconds % 1_000_000_000_000_000_000 / 1_000_000_000
         let hours = totalSeconds / 3600
         let remainingAfterHours = totalSeconds % 3600
         let minutes = remainingAfterHours / 60

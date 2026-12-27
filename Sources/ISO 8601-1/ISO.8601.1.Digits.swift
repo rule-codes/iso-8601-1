@@ -33,10 +33,7 @@ extension ISO.`8601`.`1`.Digits: Parsing {
         do throws(ASCII.Decimal.Error) {
             return try ASCII.Decimal.Parser<Input, Int>(count: .exactly(count)).parse(&input)
         } catch {
-            throw switch error {
-            case .overflow: .overflow
-            case .noDigits, .insufficientDigits, .invalidSign, .invalidCount: .expectedDigit
-            }
+            throw .expectedDigit
         }
     }
 }

@@ -89,4 +89,43 @@ import Testing
         #expect(ISO.`8601`.`1`.CalendarDate(clampingDaysSinceUnixEpoch: Int.min).basic == "00000101")
         #expect(ISO.`8601`.`1`.CalendarDate(clampingDaysSinceUnixEpoch: Int.max).basic == "99991231")
     }
+
+    @Test func `every month of the four-digit years follows the one before it, from the first day to the last`() throws {
+        var days = -719_528
+        for year in 0...9_999 {
+            for month in 1...12 {
+                let last = try ISO.`8601`.`1`.CalendarDate.Month(year: year, month: month).numberOfDays
+                let start = try ISO.`8601`.`1`.CalendarDate(year: year, month: month, day: 1)
+                let end = try ISO.`8601`.`1`.CalendarDate(year: year, month: month, day: last)
+                guard start.daysSinceUnixEpoch == days, end.daysSinceUnixEpoch == days + last - 1,
+                    try ISO.`8601`.`1`.CalendarDate(daysSinceUnixEpoch: days) == start,
+                    try ISO.`8601`.`1`.CalendarDate(daysSinceUnixEpoch: days + last - 1) == end
+                else {
+                    Issue.record("\(start) is not day \(days)")
+                    return
+                }
+                days += last
+            }
+        }
+        let next = days
+        #expect(next == 2_932_897)
+        #expect(throws: ISO.`8601`.`1`.CalendarDate.Error.daysSinceUnixEpochOutOfRange(next)) { try ISO.`8601`.`1`.CalendarDate(daysSinceUnixEpoch: next) }
+        #expect(throws: ISO.`8601`.`1`.CalendarDate.Error.daysSinceUnixEpochOutOfRange(-719_529)) { try ISO.`8601`.`1`.CalendarDate(daysSinceUnixEpoch: -719_529) }
+    }
+
+    @Test func `the last day of a year is its ordinal day 365 or 366`() throws {
+        #expect(try ISO.`8601`.`1`.CalendarDate(year: 9_999, month: 12, day: 31).ordinalDay == 365)
+        #expect(try ISO.`8601`.`1`.CalendarDate(year: 0, month: 12, day: 31).ordinalDay == 366)
+        #expect(try ISO.`8601`.`1`.CalendarDate(ISO.`8601`.`1`.OrdinalDate(year: 9_999, day: 365)).basic == "99991231")
+    }
+
+    @Test func `a year past 9999 is refused in a month and in a reduced date`() {
+        #expect(throws: ISO.`8601`.`1`.CalendarDate.Error.yearOutOfRange(10_000)) { try ISO.`8601`.`1`.CalendarDate.Month(year: 10_000, month: 1) }
+        #expect(throws: ISO.`8601`.`1`.CalendarDate.Error.yearOutOfRange(10_000)) { try ISO.`8601`.`1`.CalendarDate.Reduced(year: 10_000) }
+    }
+
+    @Test func `a month that does not exist has no days`() {
+        #expect(ISO.`8601`.`1`.CalendarDate.numberOfDays(inMonth: 13, year: 2024) == 0)
+        #expect(ISO.`8601`.`1`.CalendarDate.numberOfDays(inMonth: 0, year: 2024) == 0)
+    }
 }

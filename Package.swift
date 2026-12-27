@@ -39,6 +39,7 @@ let package = Package(
             name: "ISO 8601-1 Tests",
             dependencies: [
                 .target(name: "ISO 8601-1"),
+                .product(name: "ASCII", package: "ascii"),
                 .product(name: "Time", package: "time"),
             ]
         ),

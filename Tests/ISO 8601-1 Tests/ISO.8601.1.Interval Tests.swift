@@ -339,3 +339,28 @@ extension `ISO.8601.1.Interval Tests`.Integration {
         #expect(dur.days == 3)
     }
 }
+
+extension `ISO.8601.1.Interval Tests`.`Edge Case` {
+
+    @Test(
+        arguments: [
+            ("", .dateTimeError(.expectedT)),
+            ("2024-01-15T10:30:00Z/", .dateTimeError(.expectedT)),
+            ("P1X", .durationError(.expectedComponentDesignator)),
+            ("P1Dx", .unexpectedTrailingInput),
+        ] as [(String, __IntervalParserError)]
+    )
+    func `Name what is wrong with an interval`(text: String, error: __IntervalParserError) {
+        #expect(throws: error) { try ISO.`8601`.`1`.Interval(text) }
+    }
+
+    @Test
+    func `An interval has only the parts it is written with`() throws {
+        let duration = try ISO.`8601`.`1`.Interval("P1D")
+        #expect(duration.start == nil)
+        #expect(duration.end == nil)
+        #expect(try ISO.`8601`.`1`.Interval("2024-01-15T10:30:00Z/P1D").end == nil)
+        #expect(try ISO.`8601`.`1`.Interval("P1D/2024-01-15T10:30:00Z").start == nil)
+        #expect(try ISO.`8601`.`1`.Interval("2024-01-15T10:30:00Z/2024-01-16T10:30:00Z").duration == nil)
+    }
+}

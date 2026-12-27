@@ -304,3 +304,30 @@ extension `ISO.8601.1.Duration Tests`.Integration {
         #expect(duration.days == 3)
     }
 }
+
+extension `ISO.8601.1.Duration Tests`.`Edge Case` {
+
+    @Test(
+        arguments: [
+            ("P1", .expectedComponentDesignator),
+            ("P1X", .expectedComponentDesignator),
+            ("P1Dx", .unexpectedTrailingInput),
+            ("P9223372036854775808D", .overflow),
+        ] as [(String, __DurationParserError)]
+    )
+    func `Name what is wrong with a duration`(text: String, error: __DurationParserError) {
+        #expect(throws: error) { try ISO.`8601`.`1`.Duration(text) }
+    }
+
+    @Test
+    func `A component that no Int holds is refused`() {
+        let large = UInt64.max
+        let error = ISO.`8601`.`1`.Duration.Error.componentOutOfRange(Int.max)
+        #expect(throws: error) { try ISO.`8601`.`1`.Duration(years: large) }
+        #expect(throws: error) { try ISO.`8601`.`1`.Duration(months: large) }
+        #expect(throws: error) { try ISO.`8601`.`1`.Duration(days: large) }
+        #expect(throws: error) { try ISO.`8601`.`1`.Duration(hours: large) }
+        #expect(throws: error) { try ISO.`8601`.`1`.Duration(minutes: large) }
+        #expect(throws: error) { try ISO.`8601`.`1`.Duration(seconds: large) }
+    }
+}

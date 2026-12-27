@@ -226,3 +226,12 @@ extension `ISO.8601.1.Weekday Tests`.Integration {
         #expect(tomorrow.gregorianNumber == (today.gregorianNumber + 1) % 7)
     }
 }
+
+extension `ISO.8601.1.Weekday Tests`.`Edge Case` {
+
+    @Test
+    func `Reject a number that no Int holds`() {
+        #expect(ISO.`8601`.`1`.Weekday(isoNumber: UInt64.max) == nil)
+        #expect(ISO.`8601`.`1`.Weekday(gregorianNumber: UInt64.max) == nil)
+    }
+}
