@@ -9,6 +9,8 @@ extension ISO.`8601`.`1` {
 
         public let months: Int
 
+        public let weeks: Int
+
         public let days: Int
 
         public let hours: Int
@@ -22,6 +24,7 @@ extension ISO.`8601`.`1` {
         public init(
             years: some BinaryInteger = Int.zero,
             months: some BinaryInteger = Int.zero,
+            weeks: some BinaryInteger = Int.zero,
             days: some BinaryInteger = Int.zero,
             hours: some BinaryInteger = Int.zero,
             minutes: some BinaryInteger = Int.zero,
@@ -32,18 +35,22 @@ extension ISO.`8601`.`1` {
             guard (0..<1_000_000_000).contains(nanoseconds) else {
                 throw .nanosecondsOutOfRange(nanoseconds)
             }
+            let weeks = try Self.component(weeks)
             self.init(
                 unchecked: (
-                    try Self.component(years), try Self.component(months), try Self.component(days),
+                    try Self.component(years), try Self.component(months), weeks, try Self.component(days),
                     try Self.component(hours), try Self.component(minutes), try Self.component(seconds), nanoseconds
                 )
             )
+            guard weeks == 0 || [self.years, self.months, self.days, self.hours, self.minutes, self.seconds, nanoseconds].allSatisfy({ $0 == 0 })
+            else { throw .weeksNotAlone }
         }
 
         @usableFromInline
-        init(unchecked fields: (years: Int, months: Int, days: Int, hours: Int, minutes: Int, seconds: Int, nanoseconds: Int)) {
+        init(unchecked fields: (years: Int, months: Int, weeks: Int, days: Int, hours: Int, minutes: Int, seconds: Int, nanoseconds: Int)) {
             self.years = fields.years
             self.months = fields.months
+            self.weeks = fields.weeks
             self.days = fields.days
             self.hours = fields.hours
             self.minutes = fields.minutes
@@ -61,7 +68,7 @@ extension ISO.`8601`.`1`.Duration {
     }
 
     public var isZero: Bool {
-        [years, months, days, hours, minutes, seconds, nanoseconds].allSatisfy { $0 == 0 }
+        [years, months, weeks, days, hours, minutes, seconds, nanoseconds].allSatisfy { $0 == 0 }
     }
 }
 

@@ -5,6 +5,8 @@ extension ISO.`8601`.`1`.Duration {
         case componentOutOfRange(Int)
 
         case nanosecondsOutOfRange(Int)
+
+        case weeksNotAlone
     }
 }
 

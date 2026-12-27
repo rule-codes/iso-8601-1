@@ -5,7 +5,7 @@ extension ISO.`8601`.`1`.DateTime {
     public func adding(_ duration: ISO.`8601`.`1`.Duration) throws(ISO.`8601`.`1`.DateTime.Error) -> ISO.`8601`.`1`.DateTime {
         try shifted(
             months: Int128(duration.years) * 12 + Int128(duration.months),
-            seconds: Int128(duration.days) * 86_400
+            seconds: (Int128(duration.weeks) * 7 + Int128(duration.days)) * 86_400
                 + Int128(duration.hours) * 3_600
                 + Int128(duration.minutes) * 60
                 + Int128(duration.seconds),
@@ -17,7 +17,7 @@ extension ISO.`8601`.`1`.DateTime {
         try shifted(
             months: -(Int128(duration.years) * 12 + Int128(duration.months)),
             seconds:
-                -(Int128(duration.days) * 86_400
+                -((Int128(duration.weeks) * 7 + Int128(duration.days)) * 86_400
                 + Int128(duration.hours) * 3_600
                 + Int128(duration.minutes) * 60
                 + Int128(duration.seconds)),

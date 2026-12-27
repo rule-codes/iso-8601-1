@@ -21,7 +21,7 @@ extension ISO.`8601`.`1`.Duration.Parser: Parsing {
     @inlinable
     public func parse(_ input: inout Input) throws(Failure) -> ISO.`8601`.`1`.Duration {
         guard input.advance(past: .P) else { throw .expectedP }
-        var fields = (years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0, nanoseconds: 0)
+        var fields = (years: 0, months: 0, weeks: 0, days: 0, hours: 0, minutes: 0, seconds: 0, nanoseconds: 0)
         var inTimePart = false
         var hasComponent = false
         var hasTimeComponent = false
@@ -46,12 +46,17 @@ extension ISO.`8601`.`1`.Duration.Parser: Parsing {
             case (false, .Y): (rank, fields.years) = (0, value)
             case (false, .M): (rank, fields.months) = (1, value)
             case (false, .D): (rank, fields.days) = (2, value)
+
+            case (false, .W):
+                guard !hasComponent else { throw .weeksNotAlone }
+                (rank, fields.weeks) = (6, value)
+
             case (true, .H): (rank, fields.hours) = (3, value)
             case (true, .M): (rank, fields.minutes) = (4, value)
             case (true, .S): (rank, fields.seconds, fields.nanoseconds) = (5, value, fraction ?? 0)
             default: throw .expectedComponentDesignator
             }
-            guard rank > lastRank else { throw .componentOutOfOrder }
+            guard rank > lastRank else { throw lastRank == 6 ? .weeksNotAlone : .componentOutOfOrder }
             guard fraction == nil || rank == 5 else { throw .fractionNotOnSeconds }
             lastRank = rank
             hasComponent = true

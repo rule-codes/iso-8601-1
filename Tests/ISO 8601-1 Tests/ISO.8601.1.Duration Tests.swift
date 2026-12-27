@@ -331,3 +331,41 @@ extension `ISO.8601.1.Duration Tests`.`Edge Case` {
         #expect(throws: error) { try ISO.`8601`.`1`.Duration(seconds: large) }
     }
 }
+
+extension `ISO.8601.1.Duration Tests`.Unit {
+
+    @Test
+    func `a duration in weeks is read and written`() throws {
+        let duration = try ISO.`8601`.`1`.Duration("P3W")
+
+        #expect(duration.weeks == 3)
+        #expect(duration.days == 0)
+        #expect(!duration.isZero)
+        #expect(duration.description == "P3W")
+        #expect(duration == (try ISO.`8601`.`1`.Duration(weeks: 3)))
+    }
+
+    @Test
+    func `a week is seven days in arithmetic`() throws {
+        let start = try ISO.`8601`.`1`.DateTime(year: 2026, month: 12, day: 27)
+        let duration = try ISO.`8601`.`1`.Duration("P3W")
+
+        #expect(try (start + duration) == ISO.`8601`.`1`.DateTime(year: 2027, month: 1, day: 17))
+        #expect(try ((start + duration) - duration) == start)
+        #expect(duration.swiftDuration == .seconds(1_814_400))
+    }
+
+    @Test(arguments: ["P1Y3W", "P3W1D", "P3W1W", "P3WT1H", "P1D3W"])
+    func `weeks stand alone in a text`(text: String) {
+        #expect(throws: __DurationParserError.weeksNotAlone) {
+            try ISO.`8601`.`1`.Duration(text)
+        }
+    }
+
+    @Test
+    func `weeks stand alone in a value`() {
+        #expect(throws: ISO.`8601`.`1`.Duration.Error.weeksNotAlone) {
+            try ISO.`8601`.`1`.Duration(weeks: 1, days: 1)
+        }
+    }
+}

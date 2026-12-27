@@ -7,6 +7,7 @@ extension ISO.`8601`.`1`.Duration.Formatter {
 
     public static func format(_ value: ISO.`8601`.`1`.Duration) -> String {
         guard !value.isZero else { return "PT0S" }
+        guard value.weeks == 0 else { return "P\(value.weeks)W" }
         let date = [(value.years, "Y"), (value.months, "M"), (value.days, "D")]
             .filter { $0.0 != 0 }
             .map { "\($0.0)\($0.1)" }

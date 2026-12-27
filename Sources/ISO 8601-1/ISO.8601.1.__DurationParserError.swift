@@ -8,6 +8,8 @@ public enum __DurationParserError: Swift::Error, Sendable, Equatable {
 
     case componentOutOfOrder
 
+    case weeksNotAlone
+
     case fractionNotOnSeconds
 
     case overflow
