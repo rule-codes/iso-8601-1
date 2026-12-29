@@ -22,54 +22,56 @@ extension ISO.`8601`.`1`.DateTime.Formatter {
             }
         let secondOfDay = (seconds % 86_400 + 86_400) % 86_400
         let days = (seconds &- secondOfDay) / 86_400
-        return switch time {
-        case .none:
-            formatDate(days: days, format: date)
-
-        case .time(let extended):
-            formatDate(days: days, format: date)
-                + "T"
-                + formatTime(secondOfDay: secondOfDay, nanoseconds: value.nanoseconds, extended: extended, fraction: fraction)
-                + formatTimezone(value.offset, format: timezone)
+        var text = ""
+        text.reserveCapacity(36)
+        append(days: days, format: date, to: &text)
+        if case .time(let extended) = time {
+            text += "T"
+            append(secondOfDay: secondOfDay, extended: extended, to: &text)
+            text += ISO.`8601`.`1`.Numeral.fraction(nanoseconds: value.nanoseconds, format: fraction)
+            text += formatTimezone(value.offset, format: timezone)
         }
+        return text
     }
 }
 
 extension ISO.`8601`.`1`.DateTime.Formatter {
 
-    private static func formatDate(days: Int, format: Date) -> String {
+    private static func append(days: Int, format: Date, to text: inout String) {
         let date = ISO.`8601`.`1`.CalendarDate(unchecked: ISO.`8601`.`1`.CalendarDate.civil(daysSinceUnixEpoch: days))
-        let weekDate = ISO.`8601`.`1`.WeekDate(date)
-        return switch format {
+        switch format {
         case .calendar(let extended):
-            [
-                ISO.`8601`.`1`.Numeral.padded(date.year, width: 4),
-                ISO.`8601`.`1`.Numeral.padded(date.month, width: 2),
-                ISO.`8601`.`1`.Numeral.padded(date.day, width: 2),
-            ].joined(separator: extended ? "-" : "")
+            let separator = extended ? "-" : ""
+            text += ISO.`8601`.`1`.Numeral.padded(date.year, width: 4)
+            text += separator
+            text += ISO.`8601`.`1`.Numeral.padded(date.month, width: 2)
+            text += separator
+            text += ISO.`8601`.`1`.Numeral.padded(date.day, width: 2)
 
         case .week(let extended):
-            [
-                ISO.`8601`.`1`.Numeral.padded(weekDate.weekYear, width: 4),
-                "W" + ISO.`8601`.`1`.Numeral.padded(weekDate.week, width: 2),
-                String(weekDate.weekday),
-            ].joined(separator: extended ? "-" : "")
+            let week = ISO.`8601`.`1`.WeekDate(date)
+            let separator = extended ? "-" : ""
+            text += ISO.`8601`.`1`.Numeral.padded(week.weekYear, width: 4)
+            text += separator
+            text += "W"
+            text += ISO.`8601`.`1`.Numeral.padded(week.week, width: 2)
+            text += separator
+            text += String(week.weekday)
 
         case .ordinal(let extended):
-            [
-                ISO.`8601`.`1`.Numeral.padded(date.year, width: 4),
-                ISO.`8601`.`1`.Numeral.padded(date.ordinalDay, width: 3),
-            ].joined(separator: extended ? "-" : "")
+            text += ISO.`8601`.`1`.Numeral.padded(date.year, width: 4)
+            text += extended ? "-" : ""
+            text += ISO.`8601`.`1`.Numeral.padded(date.ordinalDay, width: 3)
         }
     }
 
-    private static func formatTime(secondOfDay: Int, nanoseconds: Int, extended: Bool, fraction: Fraction) -> String {
-        [
-            ISO.`8601`.`1`.Numeral.padded(secondOfDay / 3_600, width: 2),
-            ISO.`8601`.`1`.Numeral.padded(secondOfDay % 3_600 / 60, width: 2),
-            ISO.`8601`.`1`.Numeral.padded(secondOfDay % 60, width: 2),
-        ].joined(separator: extended ? ":" : "")
-            + ISO.`8601`.`1`.Numeral.fraction(nanoseconds: nanoseconds, format: fraction)
+    private static func append(secondOfDay: Int, extended: Bool, to text: inout String) {
+        let separator = extended ? ":" : ""
+        text += ISO.`8601`.`1`.Numeral.padded(secondOfDay / 3_600, width: 2)
+        text += separator
+        text += ISO.`8601`.`1`.Numeral.padded(secondOfDay % 3_600 / 60, width: 2)
+        text += separator
+        text += ISO.`8601`.`1`.Numeral.padded(secondOfDay % 60, width: 2)
     }
 
     private static func formatTimezone(_ offset: ISO.`8601`.`1`.Timezone.Offset, format: Timezone) -> String {

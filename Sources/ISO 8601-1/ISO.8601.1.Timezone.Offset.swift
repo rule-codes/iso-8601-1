@@ -27,11 +27,9 @@ extension ISO.`8601`.`1`.Timezone.Offset {
 
     func formatted(extended: Bool) -> String {
         let magnitude = Int(bitPattern: seconds.magnitude)
-        return [
-            seconds < 0 ? "-" : "+",
-            ISO.`8601`.`1`.Numeral.padded(magnitude / 3_600, width: 2),
-            extended ? ":" : "",
-            ISO.`8601`.`1`.Numeral.padded(magnitude % 3_600 / 60, width: 2),
-        ].joined()
+        return (seconds < 0 ? "-" : "+")
+            + ISO.`8601`.`1`.Numeral.padded(magnitude / 3_600, width: 2)
+            + (extended ? ":" : "")
+            + ISO.`8601`.`1`.Numeral.padded(magnitude % 3_600 / 60, width: 2)
     }
 }

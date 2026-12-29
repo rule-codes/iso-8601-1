@@ -27,6 +27,23 @@
         }
 
         @Test
+        func `ISO.8601.1.DateTime.Formatter.format writes one text`() {
+            Self.record("ISO.`8601`.`1`.DateTime.init(clampingSecondsSinceUnixEpoch:)", expected: 0) {
+                Benchmark.consume(ISO.`8601`.`1`.DateTime(clampingSecondsSinceUnixEpoch: 1_369_353_600))
+            }
+            Self.record("ISO.`8601`.`1`.DateTime.Formatter.format(_:date:time:timezone:fraction:)", expected: 1) {
+                Benchmark.consume(
+                    ISO.`8601`.`1`.DateTime.Formatter.format(
+                        ISO.`8601`.`1`.DateTime(clampingSecondsSinceUnixEpoch: 1_369_353_600),
+                        date: .calendar(extended: false),
+                        time: .time(extended: true),
+                        timezone: .offset(extended: false)
+                    )
+                )
+            }
+        }
+
+        @Test
         func `ISO.8601.1.Duration.init(_:) reads the text in place`() {
             Self.record("ISO.`8601`.`1`.Duration.init(_: String)", expected: 0) {
                 Benchmark.consume(

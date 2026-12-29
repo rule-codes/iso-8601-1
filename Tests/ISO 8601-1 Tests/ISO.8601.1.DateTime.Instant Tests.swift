@@ -116,3 +116,21 @@ extension `ISO.8601.1.DateTime.Instant Tests`.`Edge Case` {
         }
     }
 }
+
+extension `ISO.8601.1.DateTime.Instant Tests`.`Edge Case` {
+
+    @Test(
+        arguments: [
+            (seconds: 0 as Int128, text: "1970-01-01T00:00:00Z"),
+            (seconds: -1, text: "1969-12-31T23:59:59Z"),
+            (seconds: -86_400, text: "1969-12-31T00:00:00Z"),
+            (seconds: 951_782_400, text: "2000-02-29T00:00:00Z"),
+            (seconds: 253_402_300_799, text: "9999-12-31T23:59:59Z"),
+            (seconds: 253_402_300_801, text: "9999-12-31T00:00:01Z"),
+            (seconds: .max, text: "9999-12-31T16:02:07Z"),
+        ]
+    )
+    func `Seconds since the epoch keep their time of day where the date is clamped`(seconds: Int128, text: String) {
+        #expect(ISO.`8601`.`1`.DateTime(clampingSecondsSinceUnixEpoch: seconds).description == text)
+    }
+}

@@ -101,6 +101,17 @@ extension ISO.`8601`.`1`.DateTime {
         )
     }
 
+    public init(clampingSecondsSinceUnixEpoch seconds: some BinaryInteger) {
+        let seconds = Int128(clamping: seconds)
+        let secondOfDay = Int(truncatingIfNeeded: (seconds % 86_400 + 86_400) % 86_400)
+        date = ISO.`8601`.`1`.CalendarDate(clampingDaysSinceUnixEpoch: seconds / 86_400 - (seconds % 86_400 < 0 ? 1 : 0))
+        hour = secondOfDay / 3_600
+        minute = secondOfDay % 3_600 / 60
+        second = secondOfDay % 60
+        nanoseconds = 0
+        offset = .utc
+    }
+
     public var instant: Time.Instant {
         Time.Instant(
             _unchecked: (),
