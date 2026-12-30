@@ -31,3 +31,6 @@ extension ISO.`8601`.`1`.WeekDate.Parse: Parsing {
         return Output(weekYear: weekYear, week: week, weekday: weekday)
     }
 }
+
+extension ISO.`8601`.`1`.WeekDate.Parse: Swift.Equatable where Input: Swift.Equatable {}
+extension ISO.`8601`.`1`.WeekDate.Parse: Swift.Hashable where Input: Swift.Hashable {}

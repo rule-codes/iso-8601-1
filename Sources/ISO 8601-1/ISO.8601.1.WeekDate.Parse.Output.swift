@@ -16,3 +16,5 @@ extension ISO.`8601`.`1`.WeekDate.Parse {
         }
     }
 }
+
+extension ISO.`8601`.`1`.WeekDate.Parse.Output: Swift.Hashable where Input: Swift.Hashable {}

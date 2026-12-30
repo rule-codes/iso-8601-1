@@ -37,3 +37,6 @@ extension ISO.`8601`.`1`.Time.Parse: Parsing {
         )
     }
 }
+
+extension ISO.`8601`.`1`.Time.Parse: Swift.Equatable where Input: Swift.Equatable {}
+extension ISO.`8601`.`1`.Time.Parse: Swift.Hashable where Input: Swift.Hashable {}

@@ -57,3 +57,6 @@ extension ISO.`8601`.`1`.Interval.Parser {
         }
     }
 }
+
+extension ISO.`8601`.`1`.Interval.Parser: Swift.Equatable where Input: Swift.Equatable {}
+extension ISO.`8601`.`1`.Interval.Parser: Swift.Hashable where Input: Swift.Hashable {}

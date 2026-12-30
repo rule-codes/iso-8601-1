@@ -67,3 +67,6 @@ extension ISO.`8601`.`1`.Duration.Parser: Parsing {
         return ISO.`8601`.`1`.Duration(unchecked: fields)
     }
 }
+
+extension ISO.`8601`.`1`.Duration.Parser: Swift.Equatable where Input: Swift.Equatable {}
+extension ISO.`8601`.`1`.Duration.Parser: Swift.Hashable where Input: Swift.Hashable {}

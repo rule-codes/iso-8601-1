@@ -10,3 +10,5 @@ extension ISO.`8601`.`1`.Timezone.Offset.Parse {
         }
     }
 }
+
+extension ISO.`8601`.`1`.Timezone.Offset.Parse.Output: Swift.Hashable where Input: Swift.Hashable {}

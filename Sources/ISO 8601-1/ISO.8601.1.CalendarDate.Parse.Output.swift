@@ -13,3 +13,5 @@ extension ISO.`8601`.`1`.CalendarDate.Parse {
         }
     }
 }
+
+extension ISO.`8601`.`1`.CalendarDate.Parse.Output: Swift.Hashable where Input: Swift.Hashable {}

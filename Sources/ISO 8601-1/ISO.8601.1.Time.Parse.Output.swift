@@ -21,3 +21,5 @@ extension ISO.`8601`.`1`.Time.Parse {
         }
     }
 }
+
+extension ISO.`8601`.`1`.Time.Parse.Output: Swift.Hashable where Input: Swift.Hashable {}

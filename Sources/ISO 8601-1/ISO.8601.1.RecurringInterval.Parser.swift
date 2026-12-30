@@ -45,3 +45,6 @@ extension ISO.`8601`.`1`.RecurringInterval.Parser {
         }
     }
 }
+
+extension ISO.`8601`.`1`.RecurringInterval.Parser: Swift.Equatable where Input: Swift.Equatable {}
+extension ISO.`8601`.`1`.RecurringInterval.Parser: Swift.Hashable where Input: Swift.Hashable {}

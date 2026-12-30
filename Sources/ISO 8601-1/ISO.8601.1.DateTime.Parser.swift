@@ -151,3 +151,6 @@ extension ISO.`8601`.`1`.DateTime.Parser {
         }
     }
 }
+
+extension ISO.`8601`.`1`.DateTime.Parser: Swift.Equatable where Input: Swift.Equatable {}
+extension ISO.`8601`.`1`.DateTime.Parser: Swift.Hashable where Input: Swift.Hashable {}

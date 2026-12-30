@@ -27,3 +27,6 @@ extension ISO.`8601`.`1`.OrdinalDate.Parse: Parsing {
         return Output(year: year, day: day)
     }
 }
+
+extension ISO.`8601`.`1`.OrdinalDate.Parse: Swift.Equatable where Input: Swift.Equatable {}
+extension ISO.`8601`.`1`.OrdinalDate.Parse: Swift.Hashable where Input: Swift.Hashable {}

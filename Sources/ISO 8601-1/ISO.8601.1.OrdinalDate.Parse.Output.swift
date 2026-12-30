@@ -12,3 +12,5 @@ extension ISO.`8601`.`1`.OrdinalDate.Parse {
         }
     }
 }
+
+extension ISO.`8601`.`1`.OrdinalDate.Parse.Output: Swift.Hashable where Input: Swift.Hashable {}

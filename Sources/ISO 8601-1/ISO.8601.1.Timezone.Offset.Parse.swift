@@ -34,3 +34,6 @@ extension ISO.`8601`.`1`.Timezone.Offset.Parse: Parsing {
         return Output(totalSeconds: sign &* (hour &* 3_600 &+ minute &* 60))
     }
 }
+
+extension ISO.`8601`.`1`.Timezone.Offset.Parse: Swift.Equatable where Input: Swift.Equatable {}
+extension ISO.`8601`.`1`.Timezone.Offset.Parse: Swift.Hashable where Input: Swift.Hashable {}

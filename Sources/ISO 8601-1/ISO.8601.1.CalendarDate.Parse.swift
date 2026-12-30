@@ -30,3 +30,6 @@ extension ISO.`8601`.`1`.CalendarDate.Parse: Parsing {
         return Output(year: year, month: month, day: day)
     }
 }
+
+extension ISO.`8601`.`1`.CalendarDate.Parse: Swift.Equatable where Input: Swift.Equatable {}
+extension ISO.`8601`.`1`.CalendarDate.Parse: Swift.Hashable where Input: Swift.Hashable {}
