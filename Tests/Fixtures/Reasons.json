@@ -1,10 +1,10 @@
 [
   {
     "place": "Sources/ISO 8601-1/ISO.8601.1.DateTime.swift instant call",
-    "digest": "7c2a89c7553b6c49-de10f46f5b08e5e7",
+    "digest": "b81ca6ce06ae4308-8ba4efff24def72e",
     "claim": "safe",
-    "reason": "Time.Instant asks for a nanosecondFraction from 0 up to 1_000_000_000. nanoseconds is a let that only DateTime.init(date:hour:minute:second:nanoseconds:offset:) writes, after its guard (0..<1_000_000_000).contains(nanoseconds), so Int32 holds it unchanged and the condition is met.",
-    "writer": 9829
+    "reason": "Time.Instant asks for a nanosecondFraction from 0 up to 1_000_000_000. nanoseconds is a let with two writers: DateTime.init(date:hour:minute:second:nanoseconds:offset:), after its guard (0..<1_000_000_000).contains(nanoseconds), and init(clampingSecondsSinceUnixEpoch:), which writes 0. So Int32 holds it unchanged and the condition is met.",
+    "writer": 11710
   },
   {
     "place": "Sources/ISO 8601-1/ISO.8601.1.WeekDate.swift numberOfWeeks arithmetic",
