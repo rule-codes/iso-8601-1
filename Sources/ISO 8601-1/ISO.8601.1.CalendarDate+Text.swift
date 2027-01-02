@@ -53,6 +53,16 @@ extension ISO.`8601`.`1`.CalendarDate: CustomStringConvertible {
     public var description: String { extended }
 }
 
+extension ISO.`8601`.`1`.CalendarDate: ExpressibleByStringLiteral {
+
+    public init(stringLiteral value: String) {
+        guard let date = Self(extended: value) else {
+            preconditionFailure("Invalid calendar date literal: \(value)")
+        }
+        self = date
+    }
+}
+
 #if !hasFeature(Embedded)
     extension ISO.`8601`.`1`.CalendarDate: Codable {
 

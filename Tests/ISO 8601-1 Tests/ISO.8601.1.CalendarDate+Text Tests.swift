@@ -15,6 +15,12 @@ import Testing
         #expect(ISO.`8601`.`1`.CalendarDate(extended: "2091/03/01") == nil)
     }
 
+    @Test func `a literal is the extended text of a date`() {
+        let leap: ISO.`8601`.`1`.CalendarDate = "2092-02-29"
+        #expect(leap == ISO.`8601`.`1`.CalendarDate(extended: "2092-02-29"))
+        #expect((leap.year, leap.month, leap.day) == (2092, 2, 29))
+    }
+
     @Test func `a basic date is YYYYMMDD on a day the calendar has`() {
         #expect(ISO.`8601`.`1`.CalendarDate(basic: "20920229")?.basic == "20920229")
         #expect(ISO.`8601`.`1`.CalendarDate(basic: "20910229") == nil)
